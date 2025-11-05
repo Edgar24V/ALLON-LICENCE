@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lerix License Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+<div id="app" class="p-6">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="bg-indigo-600 p-3 rounded-lg">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">Lerix License Generator</h1>
+                    <p class="text-gray-600">Sistema Profissional de Geração de Licenças v4.5</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div class="text-sm text-blue-800">
+                        <p class="font-semibold mb-1">Importante:</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Mantenha a chave privada em local seguro</li>
+                            <li>A chave pública deve ser incluída na aplicação Java</li>
+                            <li>Nunca compartilhe a chave privada com terceiros</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="flex border-b">
+                <button id="tab-generate" class="tab-button flex-1 px-6 py-4 font-semibold transition-colors bg-indigo-600 text-white">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
+                    Gerar Licença
+                </button>
+                <button id="tab-keys" class="tab-button flex-1 px-6 py-4 font-semibold transition-colors bg-gray-50 text-gray-600 hover:bg-gray-100">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    Gerenciar Chaves
+                </button>
+            </div>
+
+            <div class="p-8">
+                <!-- Alert Container -->
+                <div id="alert-container"></div>
+
+                <!-- Keys Tab -->
+                <div id="content-keys" class="hidden">
+                    <div class="space-y-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800 mb-4">Gerenciamento de Chaves RSA</h2>
+                            <p class="text-gray-600 mb-6">
+                                Gere um novo par de chaves RSA 4096 bits ou importe uma chave privada existente.
+                            </p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-indigo-400 transition-colors">
+                                <h3 class="font-semibold text-gray-800 mb-3">Gerar Novo Par de Chaves</h3>
+                                <button id="btn-generate-keys" class="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors font-semibold">
+                                    Gerar Chaves RSA 4096
+                                </button>
+                            </div>
+
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-indigo-400 transition-colors">
+                                <h3 class="font-semibold text-gray-800 mb-3">Importar Chave Privada</h3>
+                                <label class="w-full bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors font-semibold cursor-pointer block text-center">
+                                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                    </svg>
+                                    Selecionar Arquivo
+                                    <input type="file" id="input-import-key" accept=".key" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="keys-display" class="hidden mt-8 space-y-4">
+                            <h3 class="text-lg font-bold text-gray-800">Chaves Geradas</h3>
+
+                            <div id="private-key-section" class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-semibold text-gray-700">🔒 Chave Privada</h4>
+                                    <button id="btn-download-private" class="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition-colors text-sm">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                        </svg>
+                                        Baixar
+                                    </button>
+                                </div>
+                                <div class="bg-white p-3 rounded border border-gray-200 font-mono text-xs overflow-x-auto" id="private-key-preview"></div>
+                                <p class="text-xs text-red-600 mt-2">⚠️ MANTENHA SEGURO - Não compartilhe!</p>
+                            </div>
+
+                            <div id="public-key-section" class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-semibold text-gray-700">🔓 Chave Pública</h4>
+                                    <button id="btn-download-public" class="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition-colors text-sm">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                        </svg>
+                                        Baixar
+                                    </button>
+                                </div>
+                                <div class="bg-white p-3 rounded border border-gray-200 font-mono text-xs overflow-x-auto" id="public-key-preview"></div>
+                                <p class="text-xs text-green-600 mt-2">✓ Incluir no diretório resources da aplicação</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Tab -->
+                <div id="content-generate">
+                    <div class="space-y-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">Geração de Licença</h2>
+                            <p id="key-status" class="text-gray-600"></p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Nome do Cliente *</label>
+                                <input type="text" id="input-licensee" placeholder="Ex: Colégio ABC, Empresa XYZ Ltda" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Data de Expiração *</label>
+                                <input type="date" id="input-expiry" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Número de Dispositivos *</label>
+                                <input type="number" id="input-device-count" min="1" max="100" value="1" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Hardware IDs * (um por linha)</label>
+                            <textarea id="input-hardware-ids" rows="5" placeholder="Cole o Hardware ID do dispositivo" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"></textarea>
+                            <p class="text-xs text-gray-500 mt-2">Cada Hardware ID deve ter entre 10 e 100 caracteres</p>
+                        </div>
+
+                        <button id="btn-generate-license" class="w-full bg-green-600 text-white px-8 py-4 rounded-lg hover:bg-green-700 transition-colors font-semibold text-lg">
+                            Gerar Ficheiro de Licença
+                        </button>
+
+                        <div id="license-result" class="hidden mt-6 bg-green-50 border-2 border-green-500 rounded-lg p-6 fade-in">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-bold text-gray-800">✓ Licença Gerada com Sucesso</h3>
+                                <button id="btn-download-license" class="flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    Baixar Licença
+                                </button>
+                            </div>
+
+                            <div class="bg-white p-4 rounded border border-green-200">
+                                <p class="text-sm font-semibold text-gray-700 mb-2">Conteúdo da Licença:</p>
+                                <div id="license-content" class="bg-gray-50 p-3 rounded font-mono text-xs overflow-x-auto max-h-40 overflow-y-auto border border-gray-200"></div>
+                            </div>
+
+                            <div class="mt-4 bg-blue-50 border border-blue-200 rounded p-4">
+                                <p class="text-sm font-semibold text-blue-800 mb-2">📋 Informações da Licença:</p>
+                                <ul id="license-info" class="text-sm text-blue-700 space-y-1"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-6 text-center text-gray-600 text-sm">
+            <p>Lerix License Generator v4.5 | Sistema Seguro de Geração de Licenças</p>
+            <p class="mt-2">🔒 Criptografia RSA 4096 bits | SHA-256 | Compatível com LicenseManager Java</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global state
+    let keyPair = null;
+    let privateKeyExported = null;
+    let publicKeyExported = null;
+    let generatedLicense = null;
+
+    // Utility functions
+    function arrayBufferToBase64(buffer) {
+        return btoa(String.fromCharCode(...new Uint8Array(buffer)));
+    }
+
+    function base64ToArrayBuffer(base64) {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    function showAlert(type, message) {
+        const container = document.getElementById('alert-container');
+        const colors = {
+            error: { bg: 'red-50', border: 'red-500', text: 'red-800' },
+            success: { bg: 'green-50', border: 'green-500', text: 'green-800' }
+        };
+        const color = colors[type];
+
+        container.innerHTML = `
+                <div class="mb-6 bg-${color.bg} border-l-4 border-${color.border} p-4 rounded fade-in">
+                    <p class="text-${color.text}">${message}</p>
+                </div>
+            `;
+
+        setTimeout(() => {
+            container.innerHTML = '';
+        }, 5000);
+    }
+
+    function downloadFile(content, filename) {
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function updateKeyStatus() {
+        const statusEl = document.getElementById('key-status');
+        if (keyPair) {
+            statusEl.innerHTML = `
+                    <span class="text-green-600 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Chave privada carregada - pronto para gerar licenças
+                    </span>
+                `;
+        } else {
+            statusEl.innerHTML = `
+                    <span class="text-amber-600 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Gere ou importe uma chave privada na aba "Gerenciar Chaves"
+                    </span>
+                `;
+        }
+    }
+
+    // Tab switching
+    document.getElementById('tab-generate').addEventListener('click', () => {
+        document.getElementById('tab-generate').className = 'tab-button flex-1 px-6 py-4 font-semibold transition-colors bg-indigo-600 text-white';
+        document.getElementById('tab-keys').className = 'tab-button flex-1 px-6 py-4 font-semibold transition-colors bg-gray-50 text-gray-600 hover:bg-gray-100';
+        document.getElementById('content-generate').classList.remove('hidden');
+        document.getElementById('content-keys').classList.add('hidden');
+        document.getElementById('alert-container').innerHTML = '';
+    });
+
+    document.getElementById('tab-keys').addEventListener('click', () => {
+        document.getElementById('tab-keys').className = 'tab-button flex-1 px-6 py-4 font-semibold transition-colors bg-indigo-600 text-white';
+        document.getElementById('tab-generate').className = 'tab-button flex-1 px-6 py-4 font-semibold transition-colors bg-gray-50 text-gray-600 hover:bg-gray-100';
+        document.getElementById('content-keys').classList.remove('hidden');
+        document.getElementById('content-generate').classList.add('hidden');
+        document.getElementById('alert-container').innerHTML = '';
+    });
+
+    // Generate keys
+    document.getElementById('btn-generate-keys').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-generate-keys');
+        btn.disabled = true;
+        btn.textContent = 'Gerando...';
+
+        try {
+            const newKeyPair = await crypto.subtle.generateKey(
+                {
+                    name: "RSASSA-PKCS1-v1_5",
+                    modulusLength: 4096,
+                    publicExponent: new Uint8Array([1, 0, 1]),
+                    hash: "SHA-256",
+                },
+                true,
+                ["sign", "verify"]
+            );
+
+            const privateKey = await crypto.subtle.exportKey("pkcs8", newKeyPair.privateKey);
+            const publicKey = await crypto.subtle.exportKey("spki", newKeyPair.publicKey);
+
+            privateKeyExported = arrayBufferToBase64(privateKey);
+            publicKeyExported = arrayBufferToBase64(publicKey);
+            keyPair = newKeyPair;
+
+            document.getElementById('private-key-preview').textContent = privateKeyExported.substring(0, 100) + '...';
+            document.getElementById('public-key-preview').textContent = publicKeyExported.substring(0, 100) + '...';
+            document.getElementById('keys-display').classList.remove('hidden');
+
+            showAlert('success', 'Par de chaves RSA 4096 bits gerado com sucesso! ✓');
+            updateKeyStatus();
+
+        } catch (err) {
+            showAlert('error', 'Erro ao gerar par de chaves: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Gerar Chaves RSA 4096';
+        }
+    });
+
+    // Import key
+    document.getElementById('input-import-key').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        try {
+            const text = await file.text();
+            const keyData = base64ToArrayBuffer(text.trim());
+
+            const privateKey = await crypto.subtle.importKey(
+                "pkcs8",
+                keyData,
+                { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+                true,
+                ["sign"]
+            );
+
+            keyPair = { privateKey };
+            privateKeyExported = text.trim();
+
+            document.getElementById('private-key-preview').textContent = privateKeyExported.substring(0, 100) + '...';
+            document.getElementById('keys-display').classList.remove('hidden');
+            document.getElementById('public-key-section').style.display = 'none';
+
+            showAlert('success', 'Chave privada importada com sucesso! ✓');
+            updateKeyStatus();
+
+        } catch (err) {
+            showAlert('error', 'Erro ao importar chave privada: ' + err.message);
+        }
+    });
+
+    // Download keys
+    document.getElementById('btn-download-private').addEventListener('click', () => {
+        downloadFile(privateKeyExported, 'private.key');
+    });
+
+    document.getElementById('btn-download-public').addEventListener('click', () => {
+        downloadFile(publicKeyExported, 'public.key');
+    });
+
+    // Generate license
+    document.getElementById('btn-generate-license').addEventListener('click', async () => {
+        document.getElementById('alert-container').innerHTML = '';
+        document.getElementById('license-result').classList.add('hidden');
+
+        // Validate
+        if (!keyPair) {
+            showAlert('error', 'Por favor, gere ou importe uma chave privada primeiro.');
+            return;
+        }
+
+        const licensee = document.getElementById('input-licensee').value.trim();
+        const expiryDate = document.getElementById('input-expiry').value;
+        const deviceCount = parseInt(document.getElementById('input-device-count').value);
+        const hardwareIds = document.getElementById('input-hardware-ids').value;
+
+        if (licensee.length < 3) {
+            showAlert('error', 'Nome do cliente deve ter pelo menos 3 caracteres.');
+            return;
+        }
+
+        if (!expiryDate) {
+            showAlert('error', 'Data de expiração é obrigatória.');
+            return;
+        }
+
+        const expiry = new Date(expiryDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (expiry < today) {
+            showAlert('error', 'Data de expiração não pode ser no passado.');
+            return;
+        }
+
+        if (!hardwareIds.trim()) {
+            showAlert('error', 'Hardware IDs são obrigatórios.');
+            return;
+        }
+
+        const ids = hardwareIds.split('\n').filter(id => id.trim());
+        if (ids.length !== deviceCount) {
+            showAlert('error', `Forneça exatamente ${deviceCount} Hardware ID(s) (um por linha).`);
+            return;
+        }
+
+        for (let i = 0; i < ids.length; i++) {
+            const id = ids[i].trim();
+            if (id.length < 10) {
+                showAlert('error', `Hardware ID na linha ${i + 1} deve ter pelo menos 10 caracteres.`);
+                return;
+            }
+            if (id.length > 100) {
+                showAlert('error', `Hardware ID na linha ${i + 1} não deve exceder 100 caracteres.`);
+                return;
+            }
+        }
+
+        const btn = document.getElementById('btn-generate-license');
+        btn.disabled = true;
+        btn.textContent = 'Gerando Licença...';
+
+        try {
+            const licenseData = `licensee=${licensee}\nexpiry=${expiryDate}\nhardwareId=${ids.join(',')}`;
+
+            const encoder = new TextEncoder();
+            const dataBuffer = encoder.encode(licenseData);
+
+            const signature = await crypto.subtle.sign(
+                { name: "RSASSA-PKCS1-v1_5" },
+                keyPair.privateKey,
+                dataBuffer
+            );
+
+            const signatureB64 = arrayBufferToBase64(signature);
+            const licenseDataB64 = btoa(unescape(encodeURIComponent(licenseData)));
+            generatedLicense = `${licenseDataB64}##${signatureB64}`;
+
+            document.getElementById('license-content').textContent = generatedLicense;
+            document.getElementById('license-info').innerHTML = `
+                    <li>• Cliente: <strong>${licensee}</strong></li>
+                    <li>• Expira em: <strong>${new Date(expiryDate).toLocaleDateString('pt-PT')}</strong></li>
+                    <li>• Dispositivos: <strong>${deviceCount}</strong></li>
+                `;
+
+            document.getElementById('license-result').classList.remove('hidden');
+            showAlert('success', `Licença gerada com sucesso para ${licensee}! ✓`);
+
+        } catch (err) {
+            showAlert('error', 'Erro ao gerar licença: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Gerar Ficheiro de Licença';
+        }
+    });
+
+    // Download license
+    document.getElementById('btn-download-license').addEventListener('click', () => {
+        const licensee = document.getElementById('input-licensee').value.trim();
+        const sanitized = licensee.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+        const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
+        const filename = `license_${sanitized}_${timestamp}.key`;
+
+        downloadFile(generatedLicense, filename);
+    });
+
+    // Device count update
+    document.getElementById('input-device-count').addEventListener('input', (e) => {
+        const count = parseInt(e.target.value) || 1;
+        const placeholder = count === 1 ?
+            'Cole o Hardware ID do dispositivo' :
+            `Insira ${count} Hardware IDs, um por linha`;
+        document.getElementById('input-hardware-ids').placeholder = placeholder;
+    });
+
+    // Initialize
+    const defaultDate = new Date();
+    defaultDate.setFullYear(defaultDate.getFullYear() + 1);
+    document.getElementById('input-expiry').value = defaultDate.toISOString().split('T')[0];
+    updateKeyStatus();
+</script>
+</body>
+</html>
